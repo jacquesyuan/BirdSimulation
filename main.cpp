@@ -1,9 +1,25 @@
 #include <MiniFB.h>
 #include <vector>
 
+struct Boid
+{
+   float x ;
+   float y ;
+   float vx;
+   float vy;
+
+};
 
 int main()
-{
+{  
+
+   //创建一只鸟
+   Boid bird
+   {
+      400.0f,300.0f,-0.5f,-0.5f
+   };
+
+
    int width = 800;
    int height = 600;
 
@@ -20,8 +36,8 @@ int main()
 
 
 
-   int x = width/2;
-   int y = height/2;
+   int x = static_cast<int>(bird.x);
+   int y = static_cast<int>(bird.y);
 
    pixels[y*width + x] = MFB_RGB(255,255,255);
 
@@ -35,8 +51,22 @@ int main()
    while( mfb_update_ex(window , pixels.data() , width , height) == MFB_STATE_OK)
    {
       pixels[y*width + x] = 0;
-      x++;
-      if( x >= width) x = 0;
+      
+      bird.x += bird.vx;
+      bird.y += bird.vy;
+
+
+      if( bird.x >= width) bird.x = 0.0f;
+      if( bird.x < 0.0f )  bird.x = width - 1.0f;
+      if( bird.y >= height) bird.y = 0.0f;
+      if(bird.y < 0.0f )    bird.y = height - 1.0f;
+
+
+
+
+      x = static_cast<int>(bird.x);
+      y = static_cast<int>(bird.y);
+
       pixels[y*width + x] = MFB_RGB(255,255,255);
       if(!mfb_wait_sync(window)) break;
       
