@@ -52,6 +52,8 @@ int main()
    //pixels是对象,pixels[0]是颜色值
    //pixels.data() 返回指向第一个像素元素的指针
    mfb_set_target_fps(60);
+
+     const SimulationParams params{};
    
    while( mfb_update_ex(window , pixels.data() , width , height) == MFB_STATE_OK)
    {  
@@ -62,18 +64,32 @@ int main()
       const std::vector<Boid> previousBirds = birds;
 
 
+    
+
+
       for( std::size_t i = 0 ; i < birds.size() ; ++i)
       {
          Boid& bird = birds[i];
          const Boid& previous = previousBirds[i];
 
-         Vec2 avoidance = separation(previous , previousBirds ,60.0f);
+         Vec2 avoidance = separation(previous , previousBirds ,params.separationRadius);
+
+         Vec2 matching = alignment( previous , previousBirds , params.alignmentRadius);
+
+         Vec2 centering = cohesion(previous , previousBirds , params.cohesionRadius);
+         
+         bird.vx += matching.x * params.alignmentWeight;
+         bird.vy += matching.y * params.alignmentWeight;
+
+         bird.vx += centering.x * params.cohesionWeight;
+         bird.vy += centering.y * params.cohesionWeight;
 
 
-         bird.vx += avoidance.x*0.001f;
-         bird.vy += avoidance.y*0.001f;
 
-          limitSpeed(bird , 2.0f);
+         bird.vx += avoidance.x*params.separationWeight;
+         bird.vy += avoidance.y*params.separationWeight;
+
+          limitSpeed(bird , params.maxSpeed);
 
       }
       
